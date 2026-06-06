@@ -1,6 +1,6 @@
 {
   "name": "pi-image-tools",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Image attachment and rendering extension for Pi TUI",
   "type": "module",
   "main": "./index.ts",
@@ -60,6 +60,7 @@
     ]
   },
   "peerDependencies": {
+    "@earendil-works/pi-ai": "^0.74.0 || ^0.75.0 || ^0.77.0 || ^0.78.0",
     "@earendil-works/pi-coding-agent": "^0.74.0 || ^0.75.0 || ^0.77.0 || ^0.78.0",
     "@earendil-works/pi-tui": "^0.74.0 || ^0.75.0 || ^0.77.0 || ^0.78.0"
   },

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Vision-model routing for read-tool images. When enabled, images returned by pi's built-in `read` tool are sent to a dedicated multimodal model (default `local-proxy/gemini-3.5-flash-low`) which produces a text description that is injected into the tool result. Two modes: `augment` (keep the image and append the description) and `replace` (drop the image bytes, pass only the description text) for maximum context savings. Disabled by default. Configure via a `vision` block in config.json or the `PI_IMAGE_TOOLS_VISION*` environment variables. Provider auth (apiKey + headers) is resolved from `models.json` through the session model registry, so custom local proxies work without extra setup.
 - Auto-shrink oversized images in place before pi's built-in `read` tool ingests them. Full-screen screenshots (for example a 1920x1080 PNG) are downscaled to a configurable longest-edge cap via ImageMagick, keeping vision input working while preventing the model context window from overflowing. Controlled by `PI_IMAGE_TOOLS_AUTO_SHRINK` (on by default), `PI_IMAGE_TOOLS_SHRINK_MAX_EDGE`, `PI_IMAGE_TOOLS_SHRINK_MIN_BYTES`, and `PI_IMAGE_TOOLS_SHRINK_QUALITY`. Resizing writes to a temp file and renames atomically, so a failed conversion never corrupts the source, and missing ImageMagick leaves reads untouched.
 
 ### Fixed

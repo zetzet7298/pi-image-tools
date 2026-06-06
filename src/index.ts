@@ -7,6 +7,7 @@ import { getErrorMessage } from "./errors.js";
 import { assertImageWithinByteLimit } from "./image-size.js";
 import { registerImageShrink } from "./image-shrink.js";
 import { registerImagePasteKeybindings } from "./keybindings.js";
+import { registerVisionRouter } from "./vision-router.js";
 import type { ClipboardImage, PasteContext } from "./types.js";
 
 const IMAGE_ATTACHMENT_INDICATOR = "[󰈟 Image Attached]";
@@ -338,6 +339,7 @@ export default function imageToolsExtension(pi: ExtensionAPI): void {
 
   registerImagePasteKeybindings(pi, pasteImageFromClipboard, { config, logger });
   registerImageShrink(pi, { logger });
+  registerVisionRouter(pi, { logger });
   registerPasteImageCommand(pi, {
     fromClipboard: pasteImageFromClipboard,
     fromRecent: pasteImageFromRecent,

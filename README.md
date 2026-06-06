@@ -19,6 +19,7 @@ Image attachment and preview extension for the **Pi coding agent**.
 - **Recent-cache persistence** so clipboard images also appear in the recent picker
 - **Terminal image safety** that preserves inline image protocol rows during width fitting
 - **Auto-shrink on read** that downscales oversized images in place before pi's `read` tool ingests them, protecting the model context window from full-screen screenshots
+- **Vision-model routing** that optionally sends read-tool images to a dedicated multimodal model (e.g. `gemini-3.5-flash-low`) and injects a text description into the result, so the main model gets cheap text instead of (or alongside) raw image bytes
 
 ## Platform support
 
@@ -119,6 +120,13 @@ Pi's built-in image paste shortcut is not overridden by default. To keep the pre
 | `PI_IMAGE_TOOLS_SHRINK_MAX_EDGE` | Longest-edge pixel cap; images larger than this are downscaled in place (aspect ratio preserved) | `1024` |
 | `PI_IMAGE_TOOLS_SHRINK_MIN_BYTES` | Only consider files at least this large on disk; smaller images are left untouched | `204800` (200 KB) |
 | `PI_IMAGE_TOOLS_SHRINK_QUALITY` | Re-encode quality (1-100) for lossy formats (`jpg`/`webp`) when shrinking | `82` |
+| `PI_IMAGE_TOOLS_VISION` | Enable vision-model routing for read-tool images. `0`/`false`/`off` to disable | `false` (off by default) |
+| `PI_IMAGE_TOOLS_VISION_PROVIDER` | Provider id (from `models.json`) hosting the vision model | `local-proxy` |
+| `PI_IMAGE_TOOLS_VISION_MODEL` | Vision model id | `gemini-3.5-flash-low` |
+| `PI_IMAGE_TOOLS_VISION_MODE` | `augment` (keep image + add description) or `replace` (drop image bytes, keep description text) | `augment` |
+| `PI_IMAGE_TOOLS_VISION_PROMPT` | Prompt sent to the vision model | (built-in describe prompt) |
+| `PI_IMAGE_TOOLS_VISION_MAX_IMAGES` | Max images described per read result | `4` |
+| `PI_IMAGE_TOOLS_VISION_MAX_TOKENS` | Max output tokens for the vision description | `1024` |
 
 Example:
 
@@ -151,6 +159,30 @@ Starter template:
 ```
 
 See `config/config.example.json` for the same template.
+
+#### Vision-model routing
+
+Optionally route images returned by pi's built-in `read` tool through a dedicated multimodal model, then inject a text description into the result. This keeps the main model's context cheap (text instead of image bytes) and is useful when the main model is weak at vision or when you want to bound token cost on screenshot-heavy work.
+
+Disabled by default. Enable via the `vision` block in `config.json`:
+
+```json
+{
+  "vision": {
+    "enabled": true,
+    "provider": "local-proxy",
+    "model": "gemini-3.5-flash-low",
+    "mode": "augment",
+    "maxImages": 4,
+    "maxTokens": 1024
+  }
+}
+```
+
+- `provider` / `model` must exist in your `models.json` and accept image input. Provider auth (apiKey + headers) is resolved from `models.json` automatically.
+- `mode`: `augment` keeps the original image and appends the description; `replace` drops the image bytes and passes only the description text (maximum context savings).
+- Pairs well with auto-shrink: images are shrunk first, then described.
+- Override any field at runtime with the `PI_IMAGE_TOOLS_VISION*` environment variables (env wins over `config.json`).
 
 #### Debug logging
 
@@ -300,6 +332,8 @@ pi-image-tools/
 │   ├── image-mime.ts           # Shared image MIME and extension mapping
 │   ├── image-shrink.ts         # Auto-shrink oversized images before the read tool loads them
 │   ├── image-size.ts           # Shared image byte-size limits
+│   ├── vision-config.ts        # Vision-model routing config (JSON + env)
+│   ├── vision-router.ts        # Routes read-tool images through a vision model
 │   ├── recent-images.ts        # Recent image discovery and cache management
 │   ├── image-preview.ts        # Preview building and Sixel/native rendering
 │   ├── inline-user-preview.ts  # Inline preview patching for user messages

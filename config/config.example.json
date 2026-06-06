@@ -4,5 +4,15 @@
     "pasteImage": ["ctrl+alt+v"],
     "avoidBuiltinConflicts": true,
     "suppressBuiltinConflictWarnings": true
+  },
+  "vision": {
+    "enabled": false,
+    "provider": "local-proxy",
+    "model": "gemini-3.5-flash-low",
+    "mode": "augment",
+    "prompt": "Describe this image precisely and completely for a coding agent. Include UI layout, visible text, controls, colors, dimensions, and any notable structure. Be factual and concise; do not speculate.",
+    "maxImages": 4,
+    "thinkingLevel": "off",
+    "maxTokens": 1024
   }
 }
