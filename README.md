@@ -18,6 +18,7 @@ Image attachment and preview extension for the **Pi coding agent**.
 - **Multiple clipboard backends** with platform-specific fallbacks
 - **Recent-cache persistence** so clipboard images also appear in the recent picker
 - **Terminal image safety** that preserves inline image protocol rows during width fitting
+- **Auto-shrink on read** that downscales oversized images in place before pi's `read` tool ingests them, protecting the model context window from full-screen screenshots
 
 ## Platform support
 
@@ -114,6 +115,10 @@ Pi's built-in image paste shortcut is not overridden by default. To keep the pre
 | `PI_IMAGE_TOOLS_RECENT_DIRS` | Semicolon-separated directories to search for recent images | Platform defaults listed below |
 | `PI_IMAGE_TOOLS_RECENT_CACHE_DIR` | Custom cache directory for clipboard-pasted images | OS temp dir + `pi-image-tools/recent-cache` |
 | `PI_IMAGE_TOOLS_MAX_IMAGE_BYTES` | Maximum accepted image payload size before attachment, recent-cache writes, and preview conversion | `20971520` (20 MB) |
+| `PI_IMAGE_TOOLS_AUTO_SHRINK` | Enable auto-shrink of oversized images before the `read` tool loads them. Set to `0`/`false`/`off` to disable | `true` (on by default) |
+| `PI_IMAGE_TOOLS_SHRINK_MAX_EDGE` | Longest-edge pixel cap; images larger than this are downscaled in place (aspect ratio preserved) | `1024` |
+| `PI_IMAGE_TOOLS_SHRINK_MIN_BYTES` | Only consider files at least this large on disk; smaller images are left untouched | `204800` (200 KB) |
+| `PI_IMAGE_TOOLS_SHRINK_QUALITY` | Re-encode quality (1-100) for lossy formats (`jpg`/`webp`) when shrinking | `82` |
 
 Example:
 
@@ -293,6 +298,7 @@ pi-image-tools/
 │   ├── debug-logger.ts         # File-based debug logging
 │   ├── errors.ts               # Shared error normalization
 │   ├── image-mime.ts           # Shared image MIME and extension mapping
+│   ├── image-shrink.ts         # Auto-shrink oversized images before the read tool loads them
 │   ├── image-size.ts           # Shared image byte-size limits
 │   ├── recent-images.ts        # Recent image discovery and cache management
 │   ├── image-preview.ts        # Preview building and Sixel/native rendering

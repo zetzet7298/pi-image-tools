@@ -1,6 +1,6 @@
 {
   "name": "pi-image-tools",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Image attachment and rendering extension for Pi TUI",
   "type": "module",
   "main": "./index.ts",

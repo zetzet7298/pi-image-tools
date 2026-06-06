@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Auto-shrink oversized images in place before pi's built-in `read` tool ingests them. Full-screen screenshots (for example a 1920x1080 PNG) are downscaled to a configurable longest-edge cap via ImageMagick, keeping vision input working while preventing the model context window from overflowing. Controlled by `PI_IMAGE_TOOLS_AUTO_SHRINK` (on by default), `PI_IMAGE_TOOLS_SHRINK_MAX_EDGE`, `PI_IMAGE_TOOLS_SHRINK_MIN_BYTES`, and `PI_IMAGE_TOOLS_SHRINK_QUALITY`. Resizing writes to a temp file and renames atomically, so a failed conversion never corrupts the source, and missing ImageMagick leaves reads untouched.
+
 ### Fixed
 - Default paste-image shortcuts now avoid Pi built-in shortcut conflicts on macOS as well as Linux and Windows, preventing fresh macOS installs from overriding Pi's built-in `ctrl+v` image paste binding or printing startup conflict warnings.
 - Transcode clipboard images that arrive in MIME types model providers reject (most notably `image/bmp` from WSLg's Wayland clipboard bridge for Windows clipboard images, and `image/tiff` from some macOS sources) into PNG via ImageMagick before attaching them. Previously, pasting a Windows screenshot inside WSL produced an `Unknown image type: image/bmp` error from the model provider that blocked the message from being sent.

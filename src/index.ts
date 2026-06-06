@@ -5,6 +5,7 @@ import { loadImageToolsConfig } from "./config.js";
 import { DebugLogger } from "./debug-logger.js";
 import { getErrorMessage } from "./errors.js";
 import { assertImageWithinByteLimit } from "./image-size.js";
+import { registerImageShrink } from "./image-shrink.js";
 import { registerImagePasteKeybindings } from "./keybindings.js";
 import type { ClipboardImage, PasteContext } from "./types.js";
 
@@ -336,6 +337,7 @@ export default function imageToolsExtension(pi: ExtensionAPI): void {
   });
 
   registerImagePasteKeybindings(pi, pasteImageFromClipboard, { config, logger });
+  registerImageShrink(pi, { logger });
   registerPasteImageCommand(pi, {
     fromClipboard: pasteImageFromClipboard,
     fromRecent: pasteImageFromRecent,
